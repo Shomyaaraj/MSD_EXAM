@@ -1,0 +1,89 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Commerce</title>
+    
+</head>
+<body>
+    <div class="container">
+        <h1>E-Commerce</h1>
+
+        <div class="add-product">
+            <h2>Add New Product</h2>
+            <input type="text" id="productName" placeholder="Product Name" required>
+            <input type="number" id="productPrice" placeholder="Price" step="0.01" required>
+            <button onclick="addProduct()">Add Product</button>
+        </div>
+
+        <button class="refresh-btn" onclick="loadProducts()">Refresh Products</button>
+
+        <div class="products" id="productsContainer">
+            <!-- Products will be loaded here -->
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:4000/products';
+
+        async function loadProducts() {
+            try {
+                const response = await fetch(API_BASE);
+                const products = await response.json();
+                displayProducts(products);
+            } catch (error) {
+                console.error('Error loading products:', error);
+            }
+        }
+
+        function displayProducts(products) {
+            const container = document.getElementById('productsContainer');
+            container.innerHTML = products.map(product => `
+                <div class="product">
+                    <h3>${product.name}</h3>
+                    <p>ID: ${product.id}</p>
+                    <p>Price: $${product.price}</p>
+                </div>
+            `).join('');
+        }
+
+        async function addProduct() {
+            const name = document.getElementById('productName').value;
+            const price = parseFloat(document.getElementById('productPrice').value);
+
+            if (!name || !price) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            try {
+                const response = await fetch(API_BASE, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ name, price }),
+                });
+
+                if (response.ok) {
+                    const newProduct = await response.json();
+                    alert(`Product "${newProduct.name}" added successfully!`);
+                    document.getElementById('productName').value = '';
+                    document.getElementById('productPrice').value = '';
+                    loadProducts(); // Refresh the list
+                } else {
+                    alert('Error adding product');
+                }
+            } catch (error) {
+                console.error('Error adding product:', error);
+                alert('Error adding product');
+            }
+        }
+
+        // Load products on page load
+        loadProducts();
+    </script>
+</body>
+</html>
